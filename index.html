@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aesthetic Workout Core v5</title>
+    <style>
+        :root {
+            --bg-base: #09090b;
+            --bg-surface: #121214;
+            --bg-card: #1c1c1e;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.35);
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border: #27272a;
+            --danger: #ef4444;
+            --success: #10b981;
+            --fitbit: #00b0b9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 520px;
+            background-color: var(--bg-surface);
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 24px 20px 16px 20px;
+            background: linear-gradient(180deg, rgba(28,28,30,0.6) 0%, rgba(18,18,20,0) 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(120deg, #fff 40%, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            background-color: rgba(28,28,30,0.8);
+            padding: 4px;
+            margin: 0 16px 16px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            gap: 2px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            background-color: var(--bg-card);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tab-content {
+            padding: 0 16px 24px 16px;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .fitbit-integration-card {
+            background: linear-gradient(135deg, rgba(0, 176, 185, 0.08) 0%, rgba(18, 18, 20, 0.5) 100%);
+            border: 1px solid rgba(0, 176, 185, 0.25);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .fitbit-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--fitbit);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .fitbit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .fitbit-grid input {
+            border-color: rgba(0, 176, 185, 0.15);
+            background-color: rgba(9, 9, 11, 0.6);
+        }
+
+        .exercise-card {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .exercise-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent);
+            padding-left: 8px;
+        }
+
+        .sets-grid-header {
+            display: grid;
+            grid-template-columns: 45px 1fr 1fr;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .sets-grid {
+            display: grid;
+            grid-template-columns: 45px 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .set-num {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+            background-color: var(--bg-base);
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+
+        .sets-grid input {
+            padding: 8px 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px var(--accent-glow);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .summary-box {
+            margin-top: 20px;
+            background: linear-gradient(180deg, #1e293b 0%, #111827 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .summary-box h3 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            color: #60a5fa;
+            font-weight: 700;
+        }
+
+        .summary-output {
+            font-family: Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            background-color: rgba(9, 9, 11, 0.7);
+            padding: 14px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            max-height: 220px;
+            overflow-y: auto;
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.05);
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            margin-top: 12px;
+            background-color: #334155;
+            box-shadow: none;
+        }
+
+        .copy-btn:hover {
+            background-color: #475569;
+            box-shadow: none;
+        }
+
+        .history-item, .weight-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-info h4 {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .history-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .fitbit-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--fitbit);
+            background-color: rgba(0, 176, 185, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .stat-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 14px;
+        }
+
+        .progress-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .progress-bar-bg {
+            background-color: var(--bg-base);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent) 0%, #60a5fa 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-out;
+        }
+
+        .sync-box {
+            margin-top: 24px;
+            background-color: rgba(28, 28, 30, 0.5);
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .sync-box p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .sync-btn-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            box-shadow: none;
+            padding: 10px;
+            font-size: 0.85rem;
+            border-radius: 10px;
+        }
+        .btn-secondary:hover {
+            background-color: rgba(255,255,255,0.02);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Workout Core v5</h1>
+        <p>Aesthetic Muscle Engineering — Aaron</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('log-tab')">Log Split</button>
+        <button class="tab-btn" onclick="switchTab('weight-tab')">Weight</button>
+        <button class="tab-btn" onclick="switchTab('summary-tab')">Weekly Block</button>
+        <button class="tab-btn" onclick="switchTab('history-tab'); renderHistory();">History</button>
+        <button class="tab-btn" onclick="switchTab('progress-tab'); renderProgress();">Analytics</button>
+    </div>
+
+    <div id="log-tab" class="tab-content active">
+        <div class="form-group">
+            <label for="routine-select">Routine Split Segment</label>
+            <select id="routine-select" onchange="loadRoutineForm()">
+                <option value="Push">Push Day</option>
+                <option value="Pull">Pull Day</option>
+                <option value="Legs">Legs / Cardio</option>
+            </select>
+        </div>
+
+        <div class="fitbit-integration-card">
+            <div class="fitbit-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 10.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-4.5 5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm0-10c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-4.5 15c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm0-20c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm0 10c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-4.5 5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm0-10c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm-4.5 5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5z"/></svg>
+                Fitbit Air Metrics (Optional)
+            </div>
+            <div class="fitbit-grid">
+                <div>
+                    <label style="font-size:0.75rem; color:var(--text-muted)">Avg Heart Rate (BPM)</label>
+                    <input type="number" id="fb-hr" placeholder="e.g. 134">
+                </div>
+                <div>
+                    <label style="font-size:0.75rem; color:var(--text-muted)">Active Zone (Mins)</label>
+                    <input type="number" id="fb-azm" placeholder="e.g. 38">
+                </div>
+                <div>
+                    <label style="font-size:0.75rem; color:var(--text-muted)">Peak HR Hit</label>
+                    <input type="number" id="fb-peak" placeholder="e.g. 162">
+                </div>
+                <div>
+                    <label style="font-size:0.75rem; color:var(--text-muted)">Fitbit Burn (kcal)</label>
+                    <input type="number" id="fb-kcal" placeholder="e.g. 340">
+                </div>
+            </div>
+        </div>
+
+        <div id="exercises-container"></div>
+
+        <button class="btn" onclick="finishWorkout()">Commit Session to Memory</button>
+
+        <div id="session-summary-box" class="summary-box" style="display:none;">
+            <h3>Session Pack Assembled! Copy to Analysis Chat:</h3>
+            <div id="session-output" class="summary-output"></div>
+            <button class="btn copy-btn" onclick="copyToClipboard('session-output')">Copy Tracking Payload</button>
+        </div>
+    </div>
+
+    <div id="weight-tab" class="tab-content">
+        <div class="form-group">
+            <label for="weight-input">Log Body Mass Index (kg) - Fasting Morning</label>
+            <input type="number" id="weight-input" step="0.1" placeholder="e.g. 60.3">
+        </div>
+        <button class="btn" onclick="logWeight()">Save Mass Metrics</button>
+
+        <div class="weight-list" id="weight-list-container"></div>
+    </div>
+
+    <div id="summary-tab" class="tab-content">
+        <div class="form-group">
+            <label for="week-select">Select Target Calendar Week</label>
+            <select id="week-select"></select>
+        </div>
+        <button class="btn" onclick="generateWeeklySummary()">Compile Macro Block Analysis</button>
+
+        <div id="weekly-summary-box" class="summary-box" style="display:none;">
+            <h3>Weekly Analytical Data Payload:</h3>
+            <div id="weekly-output" class="summary-output"></div>
+            <button class="btn copy-btn" onclick="copyToClipboard('weekly-output')">Copy Macro Summary</button>
+        </div>
+    </div>
+
+    <div id="history-tab" class="tab-content">
+        <div id="history-container"></div>
+    </div>
+
+    <div id="progress-tab" class="tab-content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">All-Time Workouts</div>
+                <div class="stat-val" id="stat-total-workouts">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">This Weekly Cycle</div>
+                <div class="stat-val" id="stat-week-workouts">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Energy Burnt</div>
+                <div class="stat-val" id="stat-calories">0 kcal</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Net Mass Velocity</div>
+                <div class="stat-val" id="stat-weight-change">0.0 kg</div>
+            </div>
+        </div>
+
+        <h3 class="section-title">Maximum Volume Performance</h3>
+        <div id="pb-bars-container"></div>
+
+        <div class="sync-box">
+            <h3 style="font-size:0.9rem; margin-bottom:4px;">Cross-Device Memory Sync</h3>
+            <p>Moving to a new iPhone or backing up state data?</p>
+            <div class="sync-btn-container">
+                <button class="btn btn-secondary" onclick="exportDataMemory()">Export Memory</button>
+                <button class="btn btn-secondary" onclick="importDataMemory()">Import Sync</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const defaultRoutines = {
+        Push: [
+            { name: "Dumbbell chest press", sets: 3, defW: 10, defR: 14 },
+            { name: "Dumbbell chest fly", sets: 3, defW: 7.5, defR: 12 },
+            { name: "Dumbbell shoulder press", sets: 3, defW: 7.5, defR: 12 },
+            { name: "Dumbbell lateral raise", sets: 3, defW: 5, defR: 12 },
+            { name: "Tricep pushdown", sets: 3, defW: 20, defR: 12 },
+            { name: "Tricep overhead cable", sets: 3, defW: 10, defR: 10 }
+        ],
+        Pull: [
+            { name: "Bent over row", sets: 3, defW: 12.5, defR: 12 },
+            { name: "Lat pulldown", sets: 3, defW: 20, defR: 12 },
+            { name: "Cable row", sets: 3, defW: 7, defR: 12 },
+            { name: "Bicep curl", sets: 3, defW: 7.5, defR: 12 },
+            { name: "Hammer curl", sets: 3, defW: 5, defR: 12 }
+        ],
+        Legs: [
+            { name: "Jogging (minutes)", sets: 1, defW: 0, defR: 30, isCardio: true },
+            { name: "Bodyweight squat", sets: 3, defW: 0, defR: 15 },
+            { name: "Lunges (each leg)", sets: 3, defW: 0, defR: 12 },
+            { name: "Calf raises", sets: 3, defW: 0, defR: 20 }
+        ]
+    };
+
+    let workouts = JSON.parse(localStorage.getItem('wt_v3_workouts')) || [];
+    let weights = JSON.parse(localStorage.getItem('wt_v3_weights')) || [];
+
+    window.onload = function() {
+        loadRoutineForm();
+        populateWeeklyDropdown();
+        renderWeightLog();
+    };
+
+    function saveState() {
+        localStorage.setItem('wt_v3_workouts', JSON.stringify(workouts));
+        localStorage.setItem('wt_v3_weights', JSON.stringify(weights));
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function getLastSession(type) {
+        const typeWorkouts = workouts.filter(w => w.type === type);
+        return typeWorkouts.length > 0 ? typeWorkouts[typeWorkouts.length - 1] : null;
+    }
+
+    function loadRoutineForm() {
+        const type = document.getElementById('routine-select').value;
+        const container = document.getElementById('exercises-container');
+        container.innerHTML = '';
+
+        const blueprint = defaultRoutines[type];
+        const lastSession = getLastSession(type);
+
+        blueprint.forEach((ex) => {
+            const card = document.createElement('div');
+            card.className = 'exercise-card';
+            card.innerHTML = `<div class="exercise-title">${ex.name}</div>`;
+
+            const headerRow = document.createElement('div');
+            headerRow.className = 'sets-grid-header';
+            headerRow.innerHTML = `<div>Set</div><div>${ex.isCardio ? 'N/A' : 'Wt (kg)'}</div><div>${ex.isCardio ? 'Mins' : 'Reps'}</div>`;
+            card.appendChild(headerRow);
+
+            let historicEx = lastSession ? lastSession.exercises.find(e => e.name === ex.name) : null;
+
+            for(let s = 1; s <= ex.sets; s++) {
+                let initialWeight = ex.defW;
+                let initialReps = ex.defR;
+
+                if (historicEx && historicEx.sets[s-1]) {
+                    initialWeight = historicEx.sets[s-1].weight;
+                    initialReps = historicEx.sets[s-1].reps;
+                }
+
+                const row = document.createElement('div');
+                row.className = 'sets-grid';
+                row.innerHTML = `
+                    <div class="set-num">${s}</div>
+                    <div><input type="number" step="0.1" class="w-input" data-ex="${ex.name}" data-set="${s}" value="${initialWeight}" ${ex.isCardio ? 'disabled' : ''}></div>
+                    <div><input type="number" class="r-input" data-ex="${ex.name}" data-set="${s}" value="${initialReps}"></div>
+                `;
+                card.appendChild(row);
+            }
+            container.appendChild(card);
+        });
+    }
+
+    function finishWorkout() {
+        const type = document.getElementById('routine-select').value;
+        const blueprint = defaultRoutines[type];
+        
+        let sessionVolume = 0;
+        let exerciseLogs = [];
+
+        blueprint.forEach(ex => {
+            let setsData = [];
+            const wInputs = document.querySelectorAll(`.w-input[data-ex="${ex.name}"]`);
+            const rInputs = document.querySelectorAll(`.r-input[data-ex="${ex.name}"]`);
+
+            for(let i=0; i < ex.sets; i++) {
+                let w = parseFloat(wInputs[i]?.value) || 0;
+                let r = parseInt(rInputs[i]?.value) || 0;
+                setsData.push({ weight: w, reps: r });
+                if(!ex.isCardio) sessionVolume += (w * r);
+            }
+            exerciseLogs.push({ name: ex.name, sets: setsData });
+        });
+
+        // Harvest Fitbit Fields
+        const fbHr = document.getElementById('fb-hr').value || null;
+        const fbAzm = document.getElementById('fb-azm').value || null;
+        const fbPeak = document.getElementById('fb-peak').value || null;
+        const fbKcal = document.getElementById('fb-kcal').value || null;
+
+        // Calc Fallback Metabolic System Calories if fitbit missing
+        let met = type === 'Legs' ? 7.0 : 4.5;
+        let baseKcal = (met * 3.5 * 60 / 200) * 45; 
+        let fallbackCalories = Math.round(baseKcal + (sessionVolume * 0.05));
+        let finalBurn = fbKcal ? parseInt(fbKcal) : fallbackCalories;
+
+        const lastSession = getLastSession(type);
+        let volChange = lastSession ? (sessionVolume - lastSession.volume) : 0;
+
+        const sessionObject = {
+            id: Date.now(),
+            date: new Date().toISOString().split('T')[0],
+            type: type,
+            volume: sessionVolume,
+            volChange: volChange,
+            calories: finalBurn,
+            exercises: exerciseLogs,
+            fitbit: fbHr ? { hr: fbHr, azm: fbAzm, peak: fbPeak, kcal: fbKcal } : null
+        };
+
+        workouts.push(sessionObject);
+        saveState();
+        populateWeeklyDropdown();
+
+        // Build Payload summary text for the Dedicated Progressive Overload Chat
+        let summaryText = `=== WORKOUT METRICS PAYLOAD (v5) ===\n`;
+        summaryText += `Date: ${sessionObject.date}\n`;
+        summaryText += `Routine Segment: ${sessionObject.type} Day\n`;
+        summaryText += `Lifting Volume Total: ${sessionVolume.toFixed(1)} kg\n`;
+        summaryText += `Volume Differential: ${volChange >= 0 ? '+' : ''}${volChange.toFixed(1)} kg\n`;
+        summaryText += `Energy Dissipation: ${finalBurn} kcal ${fbKcal ? '[Fitbit Verified]' : '[Estimated]'}\n`;
+        
+        if(sessionObject.fitbit) {
+            summaryText += `[FITBIT BIO-TELEMETRY]\n`;
+            summaryText += ` - Average HR: ${sessionObject.fitbit.hr} BPM\n`;
+            summaryText += ` - Peak HR Spike: ${sessionObject.fitbit.peak || 'N/A'} BPM\n`;
+            summaryText += ` - Intensity Duration (AZM): ${sessionObject.fitbit.azm || 'N/A'} Mins\n`;
+        } else {
+            summaryText += `[FITBIT DATA]: None provided. Standby for estimation analysis.\n`;
+        }
+        summaryText += `--------------------------------------\n`;
+
+        sessionObject.exercises.forEach(e => {
+            summaryText += `${e.name}:\n`;
+            e.sets.forEach((s, idx) => {
+                summaryText += `  Set ${idx+1}: ${s.weight > 0 ? s.weight + 'kg x ' : ''}${s.reps} reps\n`;
+            });
+        });
+
+        document.getElementById('session-output').innerText = summaryText;
+        document.getElementById('session-summary-box').style.display = 'block';
+        
+        // Reset device metrics inputs
+        document.getElementById('fb-hr').value = '';
+        document.getElementById('fb-azm').value = '';
+        document.getElementById('fb-peak').value = '';
+        document.getElementById('fb-kcal').value = '';
+        
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function logWeight() {
+        const input = document.getElementById('weight-input');
+        const value = parseFloat(input.value);
+        if(!value) return alert("Enter accurate mass matrix scalar.");
+
+        weights.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], weight: value });
+        weights.sort((a,b) => new Date(b.date) - new Date(a.date));
+        saveState();
+        
+        input.value = '';
+        renderWeightLog();
+        populateWeeklyDropdown();
+    }
+
+    function renderWeightLog() {
+        const container = document.getElementById('weight-list-container');
+        container.innerHTML = `<h3 class="section-title">Timeline Mass History</h3>`;
+        weights.forEach(w => {
+            const row = document.createElement('div');
+            row.className = 'weight-item';
+            row.innerHTML = `
+                <div class="history-info">
+                    <h4>${w.weight} kg</h4>
+                    <p>Logged: ${w.date}</p>
+                </div>
+                <button class="delete-btn" onclick="deleteWeight(${w.id})">Delete</button>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function deleteWeight(id) {
+        if(confirm("Expunge entry?")) {
+            weights = weights.filter(w => w.id !== id);
+            saveState();
+            renderWeightLog();
+        }
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('history-container');
+        container.innerHTML = workouts.length === 0 ? '<p style="color:var(--text-muted); text-align:center; padding: 20px;">No memory arrays detected.</p>' : '';
+        
+        [...workouts].reverse().forEach(w => {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            let fitbitBadgeHtml = w.fitbit ? `<br><span class="fitbit-badge">Fitbit Sync Active (${w.fitbit.hr} BPM)</span>` : '';
+            
+            item.innerHTML = `
+                <div class="history-info">
+                    <h4>${w.type} Day</h4>
+                    <p>${w.date} | Vol: ${w.volume.toFixed(0)} kg | ${w.calories} kcal ${fitbitBadgeHtml}</p>
+                </div>
+                <button class="delete-btn" onclick="deleteWorkout(${w.id})">Delete</button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function deleteWorkout(id) {
+        if(confirm("Confirm destructive data wipe?")) {
+            workouts = workouts.filter(w => w.id !== id);
+            saveState();
+            renderHistory();
+        }
+    }
+
+    function renderProgress() {
+        document.getElementById('stat-total-workouts').innerText = workouts.length;
+        
+        const thisWeekNum = getWeekNumber(new Date());
+        const weekWorkouts = workouts.filter(w => getWeekNumber(new Date(w.date)) === thisWeekNum);
+        document.getElementById('stat-week-workouts').innerText = weekWorkouts.length;
+
+        const totalKcal = workouts.reduce((acc, curr) => acc + curr.calories, 0);
+        document.getElementById('stat-calories').innerText = totalKcal + ' kcal';
+
+        if(weights.length >= 1) {
+            let base = weights[weights.length - 1].weight;
+            let current = weights[0].weight;
+            let diff = current - base;
+            document.getElementById('stat-weight-change').innerText = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg`;
+        }
+
+        const pbContainer = document.getElementById('pb-bars-container');
+        pbContainer.innerHTML = '';
+        
+        ['Push', 'Pull', 'Legs'].forEach(t => {
+            const typeVols = workouts.filter(w => w.type === t).map(w => w.volume);
+            const maxVol = typeVols.length > 0 ? Math.max(...typeVols) : 0;
+            const absoluteCeiling = t === 'Push' ? 2500 : t === 'Pull' ? 2000 : 1000;
+            const barPercentage = Math.min((maxVol / absoluteCeiling) * 100, 100);
+
+            const barLayout = document.createElement('div');
+            barLayout.className = 'progress-bar-container';
+            barLayout.innerHTML = `
+                <div class="progress-bar-label">
+                    <span style="color:var(--text-secondary); font-weight:600;">${t} Day Peak</span>
+                    <span style="font-weight:bold; color:var(--accent);">${maxVol.toFixed(0)} kg</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: ${barPercentage}%"></div>
+                </div>
+            `;
+            pbContainer.appendChild(barLayout);
+        });
+    }
+
+    function populateWeeklyDropdown() {
+        const select = document.getElementById('week-select');
+        select.innerHTML = '';
+        let uniqueWeeks = new Set();
+        workouts.forEach(w => uniqueWeeks.add(getWeekYearString(new Date(w.date))));
+        weights.forEach(w => uniqueWeeks.add(getWeekYearString(new Date(w.date))));
+        if(uniqueWeeks.size === 0) uniqueWeeks.add(getWeekYearString(new Date()));
+
+        Array.from(uniqueWeeks).sort().reverse().forEach(wStr => {
+            const opt = document.createElement('option');
+            opt.value = wStr;
+            opt.innerText = `Week Cycle ${wStr.split('-')[1]} (${wStr.split('-')[0]})`;
+            select.appendChild(opt);
+        });
+    }
+
+    function generateWeeklySummary() {
+        const selectedWeekStr = document.getElementById('week-select').value;
+        if(!selectedWeekStr) return;
+
+        const targetWorkouts = workouts.filter(w => getWeekYearString(new Date(w.date)) === selectedWeekStr);
+        const targetWeights = weights.filter(w => getWeekYearString(new Date(w.date)) === selectedWeekStr);
+
+        let totalVol = targetWorkouts.reduce((sum, w) => sum + w.volume, 0);
+        let totalKcal = targetWorkouts.reduce((sum, w) => sum + w.calories, 0);
+        let weightText = targetWeights.length > 0 ? `${targetWeights[0].weight} kg` : "Unlogged";
+
+        let payload = `=== MACRO WEEKLY ANALYSIS BLOCK ===\n`;
+        payload += `Week Target Code: ${selectedWeekStr}\n`;
+        payload += `Completed Sessions Tracked: ${targetWorkouts.length}\n`;
+        payload += `Total Energy Output Summary: ${totalKcal} kcal\n`;
+        payload += `Cumulative Moving Mass Load: ${totalVol.toFixed(1)} kg\n`;
+        payload += `Tracked Fasting Base Weight: ${weightText}\n`;
+        payload += `======================================\n\n`;
+
+        targetWorkouts.forEach((w, idx) => {
+            payload += `[Session #${idx+1} | ${w.type} split]\n`;
+            if(w.fitbit) {
+                payload += ` - Cardio Metrics: Avg HR ${w.fitbit.hr} BPM | Peak ${w.fitbit.peak || 'N/A'} BPM\n`;
+            }
+            w.exercises.forEach(e => {
+                let setStrings = e.sets.map(s => `${s.weight > 0 ? s.weight + 'kg x ' : ''}${s.reps}`).join(' | ');
+                payload += ` - ${e.name}: ${setStrings}\n`;
+            });
+            payload += `\n`;
+        });
+
+        document.getElementById('weekly-output').innerText = payload;
+        document.getElementById('weekly-summary-box').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    // CROSS DEVICE TRANFER CONTROL ENGINES
+    function exportDataMemory() {
+        const exportPackage = { workouts: workouts, weights: weights };
+        const base64Str = btoa(unescape(encodeURIComponent(JSON.stringify(exportPackage))));
+        
+        // Output into local temporary clipboard container
+        const tempTextArea = document.createElement('textarea');
+        tempTextArea.value = base64Str;
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempTextArea);
+        
+        alert("Encrypted memory backup copied directly to your device clipboard! Save it safely in a text note.");
+    }
+
+    function importDataMemory() {
+        const rawPackageStr = prompt("Paste your secure base64 state backup string below to reconstruct history variables:");
+        if(!rawPackageStr) return;
+        try {
+            const decodedPackage = JSON.parse(decodeURIComponent(escape(atob(rawPackageStr))));
+            if(decodedPackage.workouts && decodedPackage.weights) {
+                if(confirm("Confirm overwrite? This will replace current local tracking state data.")) {
+                    workouts = decodedPackage.workouts;
+                    weights = decodedPackage.weights;
+                    saveState();
+                    alert("System Memory Matrix restored successfully! Refreshing dynamic interfaces.");
+                    location.reload();
+                }
+            } else {
+                alert("Data configuration package structurally corrupt.");
+            }
+        } catch(e) {
+            alert("Invalid cryptographic structure parsing input sequence.");
+        }
+    }
+
+    function getWeekNumber(d) {
+        d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+        return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7);
+    }
+
+    function getWeekYearString(d) {
+        return `${d.getFullYear()}-${getWeekNumber(d).toString().padStart(2, '0')}`;
+    }
+
+    function copyToClipboard(elementId) {
+        navigator.clipboard.writeText(document.getElementById(elementId).innerText).then(() => {
+            alert("Payload transferred smoothly to operational clipboard!");
+        });
+    }
+</script>
+</body>
+</html>
